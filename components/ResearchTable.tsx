@@ -3,7 +3,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { Product } from '@/lib/csv-parser';
-import { ExternalLink, ArrowUpDown, ChevronDown, ChevronUp, MapPin, ShoppingCart } from 'lucide-react';
+import { ExternalLink, ArrowUpDown, ChevronDown, ChevronUp, MapPin, ShoppingCart, Camera, Languages } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ResearchTableProps {
@@ -134,15 +134,29 @@ export default function ResearchTable({ data, costMultiplier }: ResearchTablePro
                                 </div>
                             </td>
                             <td className="px-4 py-3">
-                                <div className="flex flex-col gap-2">
+                                <div className="flex flex-col gap-1.5 w-40">
+                                    <div className="grid grid-cols-2 gap-1.5">
+                                        <a href={item.lens_url} target="_blank" rel="noopener noreferrer"
+                                            className="flex items-center justify-center gap-1 px-2 py-1.5 bg-indigo-600 text-white text-xs font-medium rounded hover:bg-indigo-700 transition"
+                                            title="Google Lens">
+                                            <Camera className="w-3 h-3" /> Lens
+                                        </a>
+                                        <a href={item.english_search_url} target="_blank" rel="noopener noreferrer"
+                                            className="flex items-center justify-center gap-1 px-2 py-1.5 bg-orange-600 text-white text-xs font-medium rounded hover:bg-orange-700 transition"
+                                            title="English Title Search">
+                                            <Languages className="w-3 h-3" /> Eng
+                                        </a>
+                                    </div>
+
                                     <a href={item.us_search_url} target="_blank" rel="noopener noreferrer"
                                         className="flex items-center justify-center gap-1 px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded hover:bg-blue-700 transition">
-                                        <ExternalLink className="w-3 h-3" /> US Google Image
+                                        <ExternalLink className="w-3 h-3" /> US Image Search
                                     </a>
-                                    <div className="grid grid-cols-2 gap-1">
+
+                                    <div className="grid grid-cols-2 gap-1.5">
                                         <a href={item.us_asin_url} target="_blank" rel="noopener noreferrer"
                                             className="flex items-center justify-center gap-1 px-2 py-1 border border-gray-300 text-gray-700 text-xs rounded hover:bg-gray-50">
-                                            Amazon US
+                                            Amz US
                                         </a>
                                         <a href={item.ebay_search_url} target="_blank" rel="noopener noreferrer"
                                             className="flex items-center justify-center gap-1 px-2 py-1 border border-gray-300 text-gray-700 text-xs rounded hover:bg-gray-50">
@@ -150,7 +164,7 @@ export default function ResearchTable({ data, costMultiplier }: ResearchTablePro
                                         </a>
                                         <a href={item.keepa_url} target="_blank" rel="noopener noreferrer"
                                             className="col-span-2 flex items-center justify-center gap-1 px-2 py-1 border border-blue-200 text-blue-700 bg-blue-50 text-xs rounded hover:bg-blue-100">
-                                            Keepa
+                                            Keepa Check
                                         </a>
                                     </div>
                                 </div>

@@ -18,6 +18,8 @@ export interface Product {
     us_asin_url: string;
     ebay_search_url: string;
     keepa_url: string;
+    lens_url: string;
+    english_search_url: string;
 }
 
 const CLEAN_PRICE = (p: any): number => {
@@ -46,7 +48,7 @@ export const parseFile = async (file: File): Promise<Product[]> => {
                 const sheetName = workbook.SheetNames[0];
                 const worksheet = workbook.Sheets[sheetName];
                 const json = XLSX.utils.sheet_to_json(worksheet, { header: 1 }); // Header 1 means array of arrays
-                
+
                 if (json.length === 0) {
                     resolve([]);
                     return;
@@ -62,7 +64,7 @@ export const parseFile = async (file: File): Promise<Product[]> => {
                     });
                     return obj;
                 });
-                
+
                 resolve(processData(result));
             };
             reader.onerror = (err) => reject(err);
@@ -79,11 +81,6 @@ export const parseFile = async (file: File): Promise<Product[]> => {
                     const firstRow = results.data[0] as any;
                     const keys = Object.keys(firstRow || {}).join('');
                     if (keys.includes('')) {
-                        // Retry with Shift-JIS if possible, but PapaParse browser doesn't support encoding option well without TextDecoder.
-                        // Actually PapaParse auto-detects somewhat, but for Japanese CSVs specifically produced by Excel/Tools, it can be tricky.
-                        // For now we assume standard encoding or simple UTF-8. 
-                        // If user has encoding issues we might need to use FileReader with specific encoding first.
-                        // Implementing a basic retry with TextDecoder for Shift-JIS if needed could be added here.
                         console.warn("Potential encoding issue detected.");
                     }
                     resolve(processData(results.data));
@@ -137,7 +134,7 @@ const processData = (data: any[]): Product[] => {
         // FBA Status
         let is_fba = false;
         let fba_status = "Unknown";
-        
+
         // Strategy 1: 'BuyBoxタイプ' (FBA/FBM)
         const buyBoxType = getVal(['BuyBoxタイプ']).trim().toUpperCase();
         if (buyBoxType === 'FBA') {
@@ -161,9 +158,19 @@ const processData = (data: any[]): Product[] => {
 
         // Links
         const jp_url = asin ? `https://www.amazon.co.jp/dp/${asin}` : "#";
+
         // US Search: Title search with gl=us
         const cleanTitle = title.substring(0, 100).replace(/[^\w\s\u3000-\u303f\u3040-\u309f\u30a0-\u30ff\uff00-\uff9f\u4e00-\u9faf]/g, " ");
         const us_search_url = `https://www.google.com/search?q=${encodeURIComponent(cleanTitle)}&gl=us&hl=en&tbm=isch`;
+
+        // English Search: Remove Japanese characters to extract Model No / Brand
+        // Remove Hiragana, Katakana, Kanji, and full-width chars
+        const englishTitle = title.replace(/[\u3000-\u303f\u3040-\u309f\u30a0-\u30ff\uff00-\uff9f\u4e00-\u9faf]/g, " ").replace(/\s+/g, " ").trim();
+        const english_search_url = `https://www.google.com/search?q=${encodeURIComponent(englishTitle)}&gl=us&hl=en`;
+
+        // Google Lens
+        const lens_url = `https://lens.google.com/uploadbyurl?url=${encodeURIComponent(image_url)}`;
+
         const us_asin_url = asin ? `https://www.amazon.com/dp/${asin}` : "#";
         const ebay_search_url = `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(cleanTitle)}`;
         const keepa_url = asin ? `https://keepa.com/#!product/5-${asin}` : "#";
@@ -184,6 +191,8 @@ const processData = (data: any[]): Product[] => {
             us_asin_url,
             ebay_search_url,
             keepa_url,
+            lens_url,
+            english_search_url
         };
     });
 };
